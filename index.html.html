@@ -1,0 +1,1809 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>我要成為健康忍者！</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #fff8e7, #dff7e8);
+      min-height: 100vh;
+      overflow: hidden;
+      color: #263238;
+    }
+
+    .game-wrapper {
+      width: 100vw;
+      height: 100vh;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      position: relative;
+      z-index: 5;
+      padding: 12px 22px;
+      display: grid;
+      grid-template-columns: 120px 1fr 430px;
+      gap: 14px;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(8px);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+    }
+
+    .level-title {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 10px 14px;
+      box-shadow: 0 4px 14px rgba(38, 50, 56, 0.08);
+      font-size: 20px;
+      font-weight: 900;
+      color: #2e7d32;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .question {
+      font-size: 34px;
+      font-weight: 1000;
+      color: #1b5e20;
+      text-align: center;
+      line-height: 1.2;
+      text-shadow: 0 2px 0 rgba(255, 255, 255, 0.8);
+    }
+
+    .stats-panel {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 12px 14px;
+      box-shadow: 0 4px 14px rgba(38, 50, 56, 0.08);
+      display: grid;
+      gap: 10px;
+    }
+
+    .stats-top {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .clock-wrap {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: conic-gradient(#8bc34a var(--progress, 100%), #e8f5e9 0);
+      box-shadow: inset 0 0 0 4px #c5e1a5;
+    }
+
+    .clock-face {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #ffffff;
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+    }
+
+    .clock-wrap.warning {
+      animation: redPulse 0.5s infinite alternate;
+      background: conic-gradient(#e53935 var(--progress, 100%), #ffebee 0);
+      box-shadow: 0 0 18px rgba(229, 57, 53, 0.8), inset 0 0 0 4px #ef9a9a;
+    }
+
+    @keyframes redPulse {
+      from {
+        filter: brightness(1);
+        transform: scale(1);
+      }
+      to {
+        filter: brightness(1.25);
+        transform: scale(1.08);
+      }
+    }
+
+    .restart-mini,
+    .pause-mini {
+      border: none;
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 900;
+      padding: 9px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.14);
+    }
+
+    .restart-mini {
+      background: linear-gradient(135deg, #ef5350, #e57373);
+    }
+
+    .pause-mini {
+      background: linear-gradient(135deg, #5c6bc0, #7986cb);
+    }
+
+    .icon-score {
+      display: grid;
+      gap: 8px;
+    }
+
+    .icon-row {
+      display: grid;
+      grid-template-columns: 56px 1fr;
+      align-items: center;
+      gap: 8px;
+      font-size: 18px;
+      font-weight: 900;
+      color: #37474f;
+    }
+
+    .icon-row .label {
+      text-align: right;
+    }
+
+    .icon-box {
+      min-height: 38px;
+      background: #fafafa;
+      border: 2px solid #eceff1;
+      border-radius: 12px;
+      padding: 6px 8px;
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 6px;
+      align-items: center;
+      overflow-x: auto;
+      overflow-y: hidden;
+      white-space: nowrap;
+      scrollbar-width: thin;
+    }
+
+    .score-icon {
+      width: 20px;
+      height: 20px;
+      object-fit: contain;
+      display: inline-block;
+      flex: 0 0 auto;
+    }
+
+    .score-skull {
+      font-size: 24px;
+      line-height: 1;
+      display: inline-block;
+      flex: 0 0 auto;
+    }
+
+    #gameCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      touch-action: none;
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(6px);
+      padding: 28px;
+    }
+
+    .card {
+      width: min(880px, 92vw);
+      max-height: 88vh;
+      overflow: auto;
+      background: #ffffff;
+      border-radius: 28px;
+      padding: 34px;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.18);
+      text-align: center;
+    }
+
+    .card h1 {
+      color: #1b5e20;
+      font-size: 38px;
+      margin-bottom: 14px;
+    }
+
+    .card h2 {
+      color: #2e7d32;
+      font-size: 28px;
+      margin: 22px 0 12px;
+    }
+
+    .card p {
+      font-size: 18px;
+      line-height: 1.8;
+      margin: 8px 0;
+    }
+
+    .button {
+      border: none;
+      background: linear-gradient(135deg, #43a047, #7cb342);
+      color: #ffffff;
+      font-size: 20px;
+      font-weight: 900;
+      padding: 14px 30px;
+      border-radius: 999px;
+      margin-top: 24px;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(67, 160, 71, 0.28);
+      transition: transform 0.16s ease, filter 0.16s ease;
+    }
+
+    .button:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+    }
+
+    .button-row {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    .story-card p {
+      text-align: left;
+    }
+
+    .knife-select {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .knife-card {
+      border: 3px solid #e0e0e0;
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 20px 12px;
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+      min-height: 92px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .knife-card strong {
+      display: block;
+      color: #ad1457;
+      font-size: 22px;
+    }
+
+    .knife-card.selected {
+      border-color: #ec407a;
+      box-shadow: 0 10px 26px rgba(236, 64, 122, 0.24);
+      transform: translateY(-2px);
+      background: #fff7fb;
+    }
+
+    .rule-list {
+      text-align: left;
+      margin-top: 6px;
+      padding-left: 24px;
+    }
+
+    .rule-list li {
+      font-size: 18px;
+      line-height: 1.8;
+      margin: 6px 0;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+      text-align: left;
+    }
+
+    .summary-item {
+      background: #f7fbf2;
+      border: 2px solid #dcedc8;
+      border-radius: 18px;
+      padding: 14px 16px;
+      line-height: 1.55;
+    }
+
+    .summary-item strong {
+      color: #2e7d32;
+      display: block;
+      margin-bottom: 4px;
+      font-size: 18px;
+    }
+
+    .wrong-list {
+      margin-top: 14px;
+      background: #fff3e0;
+      border: 2px solid #ffe0b2;
+      border-radius: 18px;
+      padding: 16px;
+      text-align: left;
+      line-height: 1.7;
+      font-size: 17px;
+    }
+
+    .plate-visual {
+      width: min(520px, 90vw);
+      aspect-ratio: 1 / 1;
+      margin: 20px auto 10px;
+      position: relative;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 10px solid #e0e0e0;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.14);
+      overflow: hidden;
+    }
+
+    .plate-section {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-weight: 900;
+      line-height: 1.35;
+      color: #263238;
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      padding: 10px;
+    }
+
+    .plate-section .mark {
+      display: block;
+      font-size: 34px;
+      margin-top: 4px;
+    }
+
+    .plate-grains {
+      left: 0;
+      top: 0;
+      width: 50%;
+      height: 50%;
+      background: #fff3b0;
+      border-radius: 100% 0 0 0;
+    }
+
+    .plate-protein {
+      right: 0;
+      top: 0;
+      width: 50%;
+      height: 50%;
+      background: #ffd6a5;
+      border-radius: 0 100% 0 0;
+    }
+
+    .plate-dairy {
+      right: 0;
+      top: 36%;
+      width: 36%;
+      height: 28%;
+      background: #cde7ff;
+    }
+
+    .plate-fruit {
+      right: 0;
+      bottom: 0;
+      width: 50%;
+      height: 36%;
+      background: #ffc6c6;
+      border-radius: 0 0 100% 0;
+    }
+
+    .plate-vegetable {
+      left: 0;
+      bottom: 0;
+      width: 50%;
+      height: 50%;
+      background: #c8e6c9;
+      border-radius: 0 0 0 100%;
+    }
+
+    .plate-nuts {
+      left: 36%;
+      top: 36%;
+      width: 28%;
+      height: 28%;
+      background: #d7ccc8;
+      border-radius: 50%;
+      z-index: 2;
+    }
+
+    .failed-section {
+      filter: grayscale(0.65);
+    }
+
+    .failed-section::after {
+      content: "✕";
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 76px;
+      color: rgba(198, 40, 40, 0.88);
+      text-shadow: 0 3px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    .level-map {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin: 22px auto 10px;
+      position: relative;
+      min-height: 108px;
+      overflow: hidden;
+    }
+
+    .map-node {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: #eeeeee;
+      border: 4px solid #cfd8dc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      color: #607d8b;
+      position: relative;
+      z-index: 2;
+    }
+
+    .map-node.active {
+      background: #f8bbd0;
+      border-color: #ec407a;
+      color: #880e4f;
+    }
+
+    .map-node.done {
+      background: #c8e6c9;
+      border-color: #43a047;
+      color: #1b5e20;
+    }
+
+    .map-path {
+      width: 38px;
+      height: 8px;
+      border-radius: 999px;
+      background: #d7ccc8;
+    }
+
+    .map-character {
+      position: absolute;
+      top: 0;
+      left: var(--character-left);
+      font-size: 44px;
+      transform: translateX(-50%);
+      animation: walkToLevel 3s ease-in-out forwards;
+      z-index: 3;
+    }
+
+    @keyframes walkToLevel {
+      0% {
+        transform: translateX(-120%) translateY(6px);
+      }
+      55% {
+        transform: translateX(-50%) translateY(-4px);
+      }
+      100% {
+        transform: translateX(-50%) translateY(6px);
+      }
+    }
+
+    .toast {
+      position: absolute;
+      left: 50%;
+      top: 112px;
+      transform: translateX(-50%);
+      z-index: 12;
+      padding: 18px 34px;
+      border-radius: 999px;
+      background: rgba(38, 50, 56, 0.9);
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 32px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.22);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(8px);
+    }
+
+    .toast.correct {
+      background: rgba(46, 125, 50, 0.95);
+    }
+
+    .toast.wrong {
+      background: rgba(198, 40, 40, 0.95);
+    }
+
+    .screen-shake {
+      animation: screenShake 0.28s linear;
+    }
+
+    .game-wrapper.time-warning::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 9;
+      pointer-events: none;
+      border-radius: 0;
+      box-shadow:
+        inset 0 0 0 8px rgba(229, 57, 53, 0.78),
+        inset 0 0 42px rgba(229, 57, 53, 0.55),
+        0 0 32px rgba(229, 57, 53, 0.38);
+      animation: pageRedPulse 0.5s infinite alternate;
+    }
+
+    @keyframes pageRedPulse {
+      from { opacity: 0.45; }
+      to { opacity: 1; }
+    }
+
+    .result-fail {
+      background: #fff1f1;
+      border: 4px solid #ef5350;
+      box-shadow: 0 24px 80px rgba(198, 40, 40, 0.28);
+    }
+
+    .result-fail h1,
+    .result-fail h2 {
+      color: #c62828;
+    }
+
+    .result-pass {
+      background: #f7fff7;
+      border: 4px solid #81c784;
+    }
+
+    @keyframes screenShake {
+      0%, 100% {
+        transform: translate(0, 0);
+      }
+      15% {
+        transform: translate(-8px, 4px);
+      }
+      30% {
+        transform: translate(7px, -5px);
+      }
+      45% {
+        transform: translate(-6px, -4px);
+      }
+      60% {
+        transform: translate(6px, 5px);
+      }
+      75% {
+        transform: translate(-4px, 2px);
+      }
+    }
+
+    
+    .final-summary-layout {
+      margin-top: 16px;
+      display: grid;
+      gap: 18px;
+      align-items: start;
+      justify-items: center;
+    }
+
+    .final-notes-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .final-side {
+      display: contents;
+    }
+
+    .final-note {
+      background: #fffdf3;
+      border: 2px solid #efe3a0;
+      border-radius: 16px;
+      padding: 12px 14px;
+      text-align: left;
+      line-height: 1.55;
+      font-size: 15px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    }
+
+    .final-note strong {
+      display: block;
+      color: #5d4037;
+      font-size: 17px;
+      margin-bottom: 4px;
+    }
+
+    .final-plate {
+      width: min(520px, 100%);
+      background: #efe38d;
+      border-radius: 24px;
+      padding: 16px 18px;
+      box-shadow: inset 0 0 0 2px rgba(255,255,255,0.5), 0 10px 22px rgba(0,0,0,0.08);
+    }
+
+    .final-plate-wrap {
+      display: grid;
+      grid-template-columns: 1fr 16px;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .final-plate-board {
+      position: relative;
+      background: #fffef7;
+      border: 4px solid #7d6b43;
+      border-radius: 22px;
+      aspect-ratio: 1.24 / 1;
+      overflow: hidden;
+      box-shadow: 0 10px 18px rgba(0,0,0,0.08);
+    }
+
+    .final-segment {
+      position: absolute;
+      border: 4px solid #fffef7;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .seg-fruit { left: 2.5%; top: 7%; width: 22%; height: 72%; background: #e47f39; }
+    .seg-vegetable { left: 25.5%; top: 7%; width: 22%; height: 72%; background: #8dbb4a; }
+    .seg-protein { left: 50%; top: 7%; width: 42%; height: 34%; background: #d96a83; }
+    .seg-grains { left: 50%; top: 43%; width: 42%; height: 36%; background: #e0b948; }
+    .seg-dairy { left: 10%; top: 0.5%; width: 18%; height: 18%; background: #a9d7f6; border-radius: 50%; border-color: #7d6b43; }
+    .seg-nuts { left: 46.5%; top: 31%; width: 7%; height: 12%; background: #f4f1e6; border-radius: 50%; border-color: #c9b777; }
+
+    .final-food {
+      font-size: 46px;
+      line-height: 1;
+      filter: drop-shadow(0 2px 1px rgba(0,0,0,0.12));
+    }
+    .seg-nuts .final-food { font-size: 24px; }
+    .seg-dairy .final-food { font-size: 28px; }
+
+    .final-cross {
+      font-size: 54px;
+      font-weight: 900;
+      color: #d63a3a;
+      line-height: 1;
+      text-shadow: 0 2px 0 rgba(255,255,255,0.75);
+    }
+    .seg-dairy .final-cross, .seg-nuts .final-cross { font-size: 30px; }
+
+    .plate-chopsticks {
+      display: flex;
+      gap: 5px;
+      height: 82%;
+      justify-content: center;
+    }
+
+    .plate-stick {
+      width: 5px;
+      height: 100%;
+      border-radius: 4px;
+      background: #6d5a3c;
+    }
+
+    .wrong-list.compact {
+      font-size: 16px;
+    }
+
+    .wrong-list.compact ul {
+      margin: 0;
+      padding-left: 22px;
+    }
+
+    .wrong-list.compact li {
+      margin: 4px 0;
+    }
+
+
+    @media (max-width: 960px) {
+      header {
+        grid-template-columns: 1fr;
+        padding: 10px 12px;
+        gap: 10px;
+      }
+
+      .level-title {
+        font-size: 18px;
+      }
+
+      .question {
+        font-size: 28px;
+      }
+
+      .final-summary-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .final-notes-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .final-plate-wrap {
+        grid-template-columns: 1fr;
+      }
+
+      .plate-chopsticks {
+        display: none;
+      }
+
+      .stats-top {
+        justify-content: center;
+      }
+
+      .icon-row {
+        grid-template-columns: 56px 1fr;
+        font-size: 17px;
+      }
+
+      .knife-select {
+        grid-template-columns: 1fr;
+      }
+
+      .summary-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .level-map {
+        transform: scale(0.78);
+        transform-origin: center;
+      }
+
+      .toast {
+        font-size: 24px;
+        width: max-content;
+        max-width: 92vw;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="game-wrapper" id="gameWrapper">
+    <canvas id="gameCanvas"></canvas>
+
+    <header>
+      <div class="level-title" id="levelInfo">第 1 關</div>
+
+      <div class="question" id="questionText">什麼是五穀雜糧類？</div>
+
+      <div class="stats-panel">
+        <div class="stats-top">
+          <div class="clock-wrap" id="clockWrap">
+            <div class="clock-face">⏰</div>
+          </div>
+          <button class="pause-mini" id="pauseBtn">暫停</button>
+          <button class="restart-mini" id="restartBtn">重新開始</button>
+        </div>
+
+        <div class="icon-score">
+          <div class="icon-row">
+            <div class="label">正確</div>
+            <div class="icon-box" id="correctIcons"></div>
+          </div>
+
+          <div class="icon-row">
+            <div class="label">錯誤</div>
+            <div class="icon-box" id="wrongIcons"></div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="toast" id="toast"></div>
+
+    <section class="overlay" id="storyScreen">
+      <div class="card story-card">
+        <p>某一天，忍者村裡的食物被「擾亂忍術」打亂了，讓大家分不清楚食物的分類，也無法正確選擇健康的飲食。漸漸地，忍者們的健康狀況開始亮起紅燈！</p>
+        <p>玩家將化身為一名忍者，選擇自己的忍者武器，挑戰六大食物類別關卡。每一關都必須在時間內切中正確的食材，避開不屬於該類別的食物與垃圾食物。完成六項試煉後，忍者將獲得健康飲食的能力，成為真正的「健康忍者」！</p>
+        <div class="button-row">
+          <button class="button" id="toWeaponPageBtn">下一頁</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="overlay" id="weaponScreen" style="display: none;">
+      <div class="card">
+        <h2>遊戲規則</h2>
+        <ol class="rule-list">
+          <li>每一關會指定一種食物類別，請切中正確的食材。</li>
+          <li>每關限時 30 秒，切中 10 個正確食材即可過關。</li>
+          <li>每關最多可切錯 3 次，切錯 3 次則本關失敗。</li>
+        </ol>
+
+        <h2>選擇武器</h2>
+        <div class="knife-select">
+          <button class="knife-card selected" data-knife="kunai"><strong>苦無</strong></button>
+          <button class="knife-card" data-knife="shuriken"><strong>手裏劍</strong></button>
+          <button class="knife-card" data-knife="katana"><strong>忍者刀</strong></button>
+        </div>
+
+        <div class="button-row">
+          <button class="button" id="startBtn">開始遊戲</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="overlay" id="levelScreen" style="display: none;">
+      <div class="card" id="levelCard"></div>
+    </section>
+
+    <section class="overlay" id="levelResultScreen" style="display: none;">
+      <div class="card" id="levelResultCard"></div>
+    </section>
+
+    <section class="overlay" id="pauseScreen" style="display: none;">
+      <div class="card">
+        <h1>遊戲暫停</h1>
+        <p>按下繼續即可回到目前關卡。</p>
+        <button class="button" id="resumeBtn">繼續遊戲</button>
+      </div>
+    </section>
+
+    <section class="overlay" id="resultScreen" style="display: none;">
+      <div class="card" id="resultCard"></div>
+    </section>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const gameWrapper = document.getElementById("gameWrapper");
+    const levelInfo = document.getElementById("levelInfo");
+    const questionText = document.getElementById("questionText");
+    const clockWrap = document.getElementById("clockWrap");
+    const correctIcons = document.getElementById("correctIcons");
+    const wrongIcons = document.getElementById("wrongIcons");
+
+    const storyScreen = document.getElementById("storyScreen");
+    const weaponScreen = document.getElementById("weaponScreen");
+    const levelScreen = document.getElementById("levelScreen");
+    const levelCard = document.getElementById("levelCard");
+    const levelResultScreen = document.getElementById("levelResultScreen");
+    const levelResultCard = document.getElementById("levelResultCard");
+    const pauseScreen = document.getElementById("pauseScreen");
+    const resultScreen = document.getElementById("resultScreen");
+    const resultCard = document.getElementById("resultCard");
+
+    const toWeaponPageBtn = document.getElementById("toWeaponPageBtn");
+    const startBtn = document.getElementById("startBtn");
+    const restartBtn = document.getElementById("restartBtn");
+    const pauseBtn = document.getElementById("pauseBtn");
+    const resumeBtn = document.getElementById("resumeBtn");
+    const toast = document.getElementById("toast");
+
+    const foodGroups = [
+      {
+        key: "grains",
+        title: "五穀雜糧類",
+        question: "什麼是五穀雜糧類？",
+        explanation: "五穀雜糧類是主要提供醣類與能量的食物，包含米飯、麵、地瓜、玉米、燕麥、全麥吐司等，建議優先選擇未精製或全穀雜糧。",
+        foods: ["白飯", "糙米飯", "麵條", "地瓜", "玉米", "燕麥", "全麥吐司", "馬鈴薯"]
+      },
+      {
+        key: "protein",
+        title: "蛋豆魚肉類",
+        question: "什麼是蛋豆魚肉類？",
+        explanation: "蛋豆魚肉類主要提供蛋白質，包含雞蛋、豆腐、魚、雞肉、豬肉、牛肉、毛豆等，是維持肌肉與身體修復的重要來源。",
+        foods: ["雞蛋", "豆腐", "鮭魚", "雞胸肉", "豬肉", "牛肉", "毛豆", "蛤蜊"]
+      },
+      {
+        key: "dairy",
+        title: "乳品類",
+        question: "什麼是乳品類？",
+        explanation: "乳品類包含牛奶、優格、起司、鮮奶等，能提供鈣質與蛋白質，有助於骨骼與牙齒健康。",
+        foods: ["牛奶", "鮮奶", "優格", "起司", "無糖優酪乳", "奶粉", "拿鐵牛奶"]
+      },
+      {
+        key: "fruit",
+        title: "水果類",
+        question: "什麼是水果類？",
+        explanation: "水果類提供維生素、礦物質與膳食纖維，例如蘋果、香蕉、芭樂、橘子、奇異果等，建議選擇新鮮水果，少用果汁取代。",
+        foods: ["蘋果", "香蕉", "芭樂", "橘子", "奇異果", "葡萄", "西瓜", "鳳梨"]
+      },
+      {
+        key: "vegetable",
+        title: "蔬菜類",
+        question: "什麼是蔬菜類？",
+        explanation: "蔬菜類提供膳食纖維、維生素與礦物質，包含青花菜、菠菜、高麗菜、番茄、紅蘿蔔等，建議每天多樣化攝取。",
+        foods: ["青花菜", "菠菜", "高麗菜", "番茄", "紅蘿蔔", "小黃瓜", "茄子", "南瓜"]
+      },
+      {
+        key: "nuts",
+        title: "堅果種子類",
+        question: "什麼是堅果種子類？",
+        explanation: "堅果種子類提供健康油脂、維生素 E 與礦物質，包含花生、杏仁、腰果、核桃、芝麻、南瓜子等，但份量不宜過多。",
+        foods: ["花生", "杏仁", "腰果", "核桃", "芝麻", "南瓜子", "葵花子", "開心果"]
+      }
+    ];
+
+    const junkFoods = ["薯條", "洋芋片", "甜甜圈", "炸雞", "漢堡", "可樂", "蛋糕", "珍珠奶茶"];
+
+    const emojiMap = {
+      "白飯": "🍚", "糙米飯": "🍚", "麵條": "🍜", "地瓜": "🍠", "玉米": "🌽", "燕麥": "🥣", "全麥吐司": "🍞", "馬鈴薯": "🥔",
+      "雞蛋": "🥚", "豆腐": "⬜", "鮭魚": "🐟", "雞胸肉": "🍗", "豬肉": "🥩", "牛肉": "🥩", "毛豆": "🫘", "蛤蜊": "🦪",
+      "牛奶": "🥛", "鮮奶": "🥛", "優格": "🥣", "起司": "🧀", "無糖優酪乳": "🥛", "奶粉": "🥛", "拿鐵牛奶": "🥛",
+      "蘋果": "🍎", "香蕉": "🍌", "芭樂": "🍐", "橘子": "🍊", "奇異果": "🥝", "葡萄": "🍇", "西瓜": "🍉", "鳳梨": "🍍",
+      "青花菜": "🥦", "菠菜": "🥬", "高麗菜": "🥬", "番茄": "🍅", "紅蘿蔔": "🥕", "小黃瓜": "🥒", "茄子": "🍆", "南瓜": "🎃",
+      "花生": "🥜", "杏仁": "🌰", "腰果": "🌰", "核桃": "🌰", "芝麻": "⚫", "南瓜子": "🌱", "葵花子": "🌻", "開心果": "🌰",
+      "薯條": "🍟", "洋芋片": "🥔", "甜甜圈": "🍩", "炸雞": "🍗", "漢堡": "🍔", "可樂": "🥤", "蛋糕": "🍰", "珍珠奶茶": "🧋"
+    };
+
+    let currentLevel = 0;
+    let score = 0;
+    let wrong = 0;
+    let timeLeft = 30;
+    let foods = [];
+    let particles = [];
+    let slashTrail = [];
+    let wrongCuts = [];
+    let levelResults = [];
+    let gameRunning = false;
+    let isPaused = false;
+    let levelTimer = null;
+    let spawnTimer = null;
+    let animationId = null;
+    let isPointerDown = false;
+    let lastPointer = null;
+    let selectedKnife = "kunai";
+
+    const weaponStats = {
+      kunai: {
+        name: "苦無",
+        outerColor: "rgba(255, 182, 213, 0.85)",
+        innerColor: "rgba(255, 64, 160, 0.95)",
+        shadowColor: "rgba(255, 105, 180, 0.9)",
+        outerWidth: 12,
+        innerWidth: 4,
+        hitMultiplier: 1.0,
+        trailFade: 0.055
+      },
+      shuriken: {
+        name: "手裏劍",
+        outerColor: "rgba(255, 245, 157, 0.95)",
+        innerColor: "rgba(255, 193, 7, 1)",
+        shadowColor: "rgba(255, 214, 0, 0.95)",
+        outerWidth: 5,
+        innerWidth: 1.5,
+        hitMultiplier: 0.55,
+        trailFade: 0.01
+      },
+      katana: {
+        name: "忍者刀",
+        outerColor: "rgba(186, 104, 200, 0.9)",
+        innerColor: "rgba(123, 31, 162, 1)",
+        shadowColor: "rgba(171, 71, 188, 0.95)",
+        outerWidth: 34,
+        innerWidth: 13,
+        hitMultiplier: 2.05,
+        trailFade: 0.095
+      }
+    };
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth * window.devicePixelRatio;
+      canvas.height = window.innerHeight * window.devicePixelRatio;
+      ctx.setTransform(window.devicePixelRatio, 0, 0, window.devicePixelRatio, 0, 0);
+    }
+
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    function random(min, max) {
+      return Math.random() * (max - min) + min;
+    }
+
+    function cursorSvgMap() {
+      return {
+        kunai: `
+          <svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">
+            <g transform="rotate(20 44 42)">
+              <polygon points="12,70 34,46 58,50 36,76" fill="#111111" stroke="#000000" stroke-width="2"/>
+              <polygon points="12,70 28,53 36,76" fill="#2a2a2a"/>
+              <polygon points="36,76 58,50 82,28 70,20 46,44" fill="#d56d5d" stroke="#8d4f45" stroke-width="2"/>
+              <line x1="44" y1="42" x2="76" y2="24" stroke="#efb0a2" stroke-width="2"/>
+              <line x1="48" y1="46" x2="80" y2="28" stroke="#efb0a2" stroke-width="2"/>
+              <circle cx="82" cy="28" r="9" fill="none" stroke="#111111" stroke-width="5"/>
+            </g>
+          </svg>
+        `,
+        shuriken: `
+          <svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">
+            <g transform="rotate(-18 48 48)">
+              <path d="M48 8 L58 31 L88 48 L58 65 L48 88 L38 65 L8 48 L38 31 Z"
+                    fill="#bfc3c7" stroke="#6f7378" stroke-width="2.4"/>
+              <polygon points="48,8 58,31 48,40 42,26" fill="#f4f4f4"/>
+              <polygon points="88,48 58,65 48,56 70,46" fill="#8d9196"/>
+              <polygon points="48,88 38,65 48,56 54,70" fill="#6d7278"/>
+              <polygon points="8,48 38,31 48,40 26,50" fill="#d9dddf"/>
+              <rect x="41" y="41" width="14" height="14" rx="1.5"
+                    fill="#f7f7f7" stroke="#666a70" stroke-width="2"
+                    transform="rotate(45 48 48)"/>
+            </g>
+          </svg>
+        `,
+        
+        katana: `
+          <svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+            <g transform="rotate(-12 64 64)">
+              <!-- handle -->
+              <rect x="10" y="15" width="34" height="12" rx="3" fill="#111111"/>
+              <path d="M11 17 L38 17 L49 31 L22 31 Z" fill="#111111" stroke="#1e1e1e" stroke-width="1.6"/>
+              <g fill="#e7e7e7">
+                <polygon points="15,19 19,19 23,23 19,23"/>
+                <polygon points="20,19 24,19 28,23 24,23"/>
+                <polygon points="25,19 29,19 33,23 29,23"/>
+                <polygon points="30,19 34,19 38,23 34,23"/>
+                <polygon points="17,24 21,24 25,28 21,28"/>
+                <polygon points="22,24 26,24 30,28 26,28"/>
+                <polygon points="27,24 31,24 35,28 31,28"/>
+              </g>
+
+              <!-- tsuba and habaki -->
+              <ellipse cx="47" cy="30" rx="7.5" ry="3.6" fill="#f7f7f7" stroke="#232323" stroke-width="1.7"/>
+              <path d="M47 24 L56 24 L58 31 L49 35 L45 31 Z" fill="#efe25c" stroke="#8b7a14" stroke-width="1.5"/>
+
+              <!-- blade -->
+              <path d="M56 30 L113 83 Q117 86 114 90 L111 93 Q108 96 103 92 L51 35 Z"
+                    fill="#f3f3f3" stroke="#2b2b2b" stroke-width="2"/>
+              <!-- back ridge -->
+              <path d="M56 30 L108 89" stroke="#9a9a9a" stroke-width="1.8"/>
+              <!-- edge shine -->
+              <path d="M61 35 L106 90" stroke="#ffffff" stroke-width="1.4" opacity="0.95"/>
+              <!-- hamon -->
+              <path d="M60 36
+                       C68 41, 74 48, 81 56
+                       C88 64, 95 72, 104 84"
+                    fill="none" stroke="#c7c7c7" stroke-width="1.3" opacity="0.85"/>
+              <!-- tip -->
+              <path d="M102 90 Q109 95 114 90" fill="none" stroke="#2b2b2b" stroke-width="1.4"/>
+            </g>
+          </svg>
+        `
+
+      };
+    }
+
+    function getCursorDataUrl(weapon) {
+      if (weapon === "kunai") {
+        return "data:image/png;base64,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";
+      }
+
+      if (weapon === "katana") {
+        return "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAerUlEQVR4nO2deZRUxdn/v1X3dvftdXp2ZpidfVEQREVB5OcWTRCTQNSoMQIGWRRBFCHyCgmiAgYSNfKKG6KIKxD3RF4kUdwQOZGIojDADDALM9PLdPfte2v5/dFcGBDMbDAD059z7uEcTvft7qnvrXq+T9VTRaSUSNJxoW39BZK0La0qACkllVJOT/Yqpw6t3QPMJIQsBDC+le+b5ARBWvFpvRLAWwBCAHxSyuGEkA+klCCEtNZnJGllWkUAUsoiQkgpAB2AHYABQDv4/7uTImi/tFgAUkonIaQcgA+JIYUCEACYECJKKc0DEGnxN01yQmhpDEAIIW8BSDvqfpRzTiml/gULFq+vqKigACCEaOHHJWl1pJQtuf4gE8RlAxhjUkopX3nl9bjLlSVHjrxmqWEYYIxBCNHSz0xerXi15M1XHGzvmGwA51xKKeX33++U+fk9ZG5ul1heXg95++13/k5KCdNkbf6jk9fhq1lDgJSyEMDbSAR92tG9ickYJk68A8FgEJQqGiFCf+21N/73kUceH6yqChjjrdR/JWkpzRGAixCyWQjBkIj4D8E5h6IomH//QmzY8CH8/hRwzsG5tFMK/cEHF2986613OydF0H5otAuQMmHlyiuq78zOSF9kU6kOQJMACA43/rp1H+DnP78OPp/3iKCPECIoJcLh0AJr164q6NOnd8x6T5K2o9E9ACEEUkrUBoLDt+3cLcorqlQpJQgS0T2lFFVV1Zg8eRocDvsP3i+lpFICsVgsY8yYiX8/cKCGKoqSdAZtTJOGAJNxhTF+ATNNWra/im7bsRvRmA5KKQghmDLlbpSVlcPpdB6zYYUQKqXE2Lt335Bx4yb/hTF+OBpN0iY0SQB6PO7XXC4/55zZbTZaH4niq293IhyN4bHH/hdr1ryBtLQ0MMaOew/OhZ1S6Js2bZ50992/v1lRFHCe7AXaiiYJIBLTu9ptdlBKmZQSlFIoCsXWb3fg8aVPweNxg/P/HtwxJjRKpf7yy6uf/utfl52TDArbjiYJIBrVBzfs2qWUsNlsCAWDiEaiTQroLGdw//0LPn3vvfc7JURw/J4jyYmh0QKQAGJx4yLDMCCEUIGEABRVxYGqaoTDYSiK0ujxXEpJE8MBYbfdNm3Ltm3faqqqNqoHSdJ6NFoAhmGqccO4wDCNQ++TUkJVFFRUVMIwDFDatLSC5QwikVj2mDG3vltbW0cppUlncBJpdIvFdD3DZrNncMYEIYRKHM4N7N+3r9mNZjmDsrK9w8aPn7yo4VxBkhNPowVQH4mdYbOpoBSMEAKFUthUFYDEnl27QUnzJxYtZ/Dxx5umzpx53w1JZ3DyaHSr6XHjMgCQklDTZAhFoqisqcPOvRVgICAELXpqGROaoiC6cuUrK5544ukBSWdwcmh0Knj9p1u+iup673AkCtNklHEBITgcmhPlu0qxZN79TY4BfvBlCBGKQg3OhbZ8+RPZl1wyvIoxBlVVW3TfJMen0S2mqnRRMKLTWNxkQkpQSmCz2cBMA4VduqB7796I63qLRCClpEJIlVLKJk2aunn79u8dSWdwYml0a/Xv2XWllLxWVaiKxJKvw3PKlGLwsGFojbDtoMUU9fWRzjfffOsbwWCQJJ3BiaPRAvC6XWZ+dvq9TpebksSiz8QNKIUei6HXmWcgr7AARjze4gWgnHO7ohB99+49l44fP+WBhgsYkrQujU8ESYneXYqfM+JxAUKOGJSFEHB7PBh0/gWIx+OgrTDFm0gXQ//ww49nzJo195qkMzgxNGk6OCM1JZLmc/9ZczpVENKgFyCIxWI4b+gQdMrJQSwSbUURSP35519c9fTTz/VLOoPWp9EuQEgJSgj2VlZnfrjlmyo9FmUADvUEnHP06lqM8tJS3Hn7NOi6Drvd3uKx23IGQkj7888/mX3RRRceSDqD1qPRPQA9OK7nZmVUawp53eHQKKGJXkAIgcLcbNgpQd9+Z+CBhx+CzW5rVnr4aCxnAAC33jp1044dO+1JZ9B6NKl1xMHUb59uxfeoNpVKKcGFQE5mOtJSvBAAgoEgBg4aiPsfegCKosA0zRaLQAihEkJYOBwu/O1vJ6wOhcJJZ9BKNKllCBK9QFFep+/AzE8pVWmndD/LTvODcQECQFVVBOoCGHzBYPzhgXmABBhjLRZBwhlALy0tvXLChNv/QAg5VGOQpPk0TQDk8Axgt+L8qQWdc9WcjHSdC4GGxk9VVdTV1eHC4cNw3/1zwBgH57zF9tByBhs2bLx39uw//iIxFCR7gZbQ5MeSEAIJoFdJwScZXm2N0+32IFEfcASqqqKuthaXXHYp7p07G0bcgJSi1UTwzDMrXlu+/IU+SWfQMppVHGpNAxumSXfs2f83EPLTSCRyRJGIBWccqWmpWLt6DebPvR9Op/PQCuNmf2lCBKWUAaArVz6dPXToBbVJZ9A8ml0dbIkgHjeUneX73pFEuTRSHzYIoT9YE845R2pqKl596RUsmP8Q3G73oXs0F0sAPp+v9O23X+tVVFRoJusMmk6zIzNrKHA47LwkP/dKIuV6t9tjl1IYR79WURTU1dVh1DWjccf0qagPhw/do7kknAFYMBjqcvPNE16pr48QKzBM0nhaFJpbzeew21lxXvZlkGKjy/XjIvj1jddj0h23IxwKgRDSIhFwLuyKAv27774fOWnS1NkJa5icM2gKrbZHkOZwsOK8ThcRgk9dLrcdOLYIAoEAbhp7E8ZPuhXBYLDVgsJ16zbMnTt3/lXJoLBptOomUU5NM4tysy4kEl9qmuuYIqCUIhgIYtytv8OYW8YiEAi0eNy2RLBs2bNrX3jhpZ42m5oUQSNpzU2iDgWGkVjMUbq3chMk+up6zACI/ejXSSnh8/nw54eXYMWzzyE1NbVF6V3LGRBCsGrV8uzzzz83kAwK/zut2gNY9s7tdMaLcrPOIRLbHQ7NDkjj6NcRQhAOh3H7tCm45tfXoq6urkWNlVhiLqkQQh0/fvKnu3fvsSWLT/87rb5TqCUCj8sVK8rL7k8IdtjtjmOKAADq6+tx54zp+MXoXyZEoDZfBNacQW1tsPuYMRNXRiJRArTMbp7unJCtYg/1BC5nrDAnqx8ltMxud9gPbipxxOsAIBqN4u5ZMzBi5AjU1da1KKFjzRl8++32UZMnT72HUgrOk3MGx+OE7RVsicDrcUcKczP7KJTudTgc6rFEIKVEPB7HzPvuxeVXXI662toWiSCxxJxE//GPD+bPm7fgSlVNriY6Hq0aBB4LKzAM1Ud8e/ZXfce5yIrH44xS+oNlZYqiQFVVzL7nXqx///+QmpbaooJRVVV0IaS2aNH87tdeO+o7xjjUFgwxpyMnXAAAIGViJjEYqk8tq6j+nnGeZpoGI+SHIrCe/N/fPRMf/fND+FObL4IGzkC88sqKTueeOyiYdAZHclIEACSqiwmAQKg+rayiegfj3MdMU5BjLDC12WzgnGPGtLvx+aefwe/3N1sEB/cyUNPT079+++3X+uXldWbWljZJTuJ5AQSJ4cDv89TmZWd0UxVFV1WVSimPaFlKKUzThKqqmL/wAZw14CwEA4FmxwRW8WlNTW3vm2+e8FwsFgOQdAYWJ/UxsCaQUlO8BzpnpZeoNpuhqsoxRWDEDWiahgcefgh9zuiLUDDYbBFYcwbbtn1z3e233zU96QwOc9L7QasnSPP7KjtnppbYVBtTVRXiqIwNVSh0XYfb48GCxQvRvWcPhEKhZovAcgbvvPOPhQ8++PClSWeQ4KTFAEdjuYMDdcG8/dW1u02TCcZMSo8anDnncLqcqD1Qi2m33YHSnaXweDzNThtbzmDJkgVdRo26emdHdwZtJgCggQhqA4X7awK7TMNgjLFjisDldqGyohJTJ03B3vK9cLsbtyHV0VjOgFJqvP76ytyBA88Kd2Rn0KYCAI4QQXFlbXCnYRgGY6ZKyA9F4Ha7sbe8HHdMugNVFZVwuV3NEoHlDDIzM/79zjurB+TkdOId1Rm0+S+2MoEZaf7SzFRfD4dDs6uqyqSURwzQiqIgEokgLz8fC5csQnpGOmKxWLOeXMsZVFfXnDlmzIRn4vE4gI7pDNpcAMBhEWSlp27P8Ht6OTSnXVWVY4qgPhxGSZcSLFiyCL4UH/SY3iwRWM7gq6++vnHKlLumdFRn0C4EABwhgm/SvK4znE6XXVHoD0WgqgiFQujeszsW/Gkh3B43dF0HVZr+U6zi0zfffG/JwoVLhnfE1URtHgMcjRUTVFTX9A9E9C+jkXqDc6EScuQuVIwxpPj92PLFZtw1dTqMuNGsYtTD29JI7bHHHi66+uoRuzuSM2h3AmhIRXXNwGAkvikSrdc54/ZjicDv9+PzTz/DjGl3g3MOm83WLBEQQoSqqtHVq1/MPeusfpGO4gzazRBwNBJAp8z0L7xO22CP26spimIcPRyoqopAIIBB552LPz44D4SQZtUhSikpAJim6Rs7duKGiopKpaOsJmq3AkhkDIHc7MxPPJo61OP9ERHU1WHIsKGYc//cgyeUcBDatNXGljOorKweOG7cxCcMw+gQ29K0WwEAVjEqkJud+aHboV7k9Xo1hVLj6EZJ1CHWYfglF+N//ngfDMOA4E2vQ7ScwZYtW8dMnTpzQkfYlqZdCyBB4insnJ25QbPRy70pKRql9LjFqJdf8RPM+p/fIx6PHwoom4K1YeXatW/+dfHiR4eqqgLTPH13MW/XQaCF9R0TZxZVXREzxduhYFCXUh67GDU9Fa+//BoenPcAXG4XCJpWjNrQGSxd+uf8ESOuKD9di09PCQFYWE/0nr37RxqCrgmFglEhhOvo11nFqKteeBEPP7QIHo/n0Psbi+UM7HZHaM2aF/PPPLNv9HR0BqfAEHAYK1lU0DlnrV3BaJ8vxUUpjR79OqsO8drrr8NtU29HOBxuch2i5QzicT1t3LhJ66qrD5yWh1ydUgIADi8lL8jNflWl4lqfL8UFQo4rghtvvgkTbpvYrDpEyxns27f/vLFjJz3GGDvtnMEpJ4CGFHXOeUkB/63f7z+uCIKBAMbcMhbjxt+SOMm0iSljayv7zZu33Dp9+qxxp5szOKUFICVQnJ+7XCVyrD/l2CIghCAYDGL85An4zc03IVDX9GJUa87g1VfXLnv00aXnnU5zBqdUEPhjlJbtH89BlwaCgSikPCIwtH6jx+PB4oV/wsoVLzS5GLWhM1i27JHOV155+b7TwRmcNgIAgJ179k0RVFkSCBxfBG63GwvmP4RXX3qlWSIghAinU6tds2ZV0elw/O0pPQQcTUlB7p8ViGn+lBQXjtq5rGEd4l0z78bIn49EXW3TilEtZxCNxrLGjJn495qa2lPeGZw2ArCi86LOnRZLwWal+P3a0TGBZSNjsRjumT0LV4y4EoHappWlNzz+9pZbJi051Z3BaSMA6wknhKBLfu4DVLI5KcfpCaSUMAwDs+f+D/7fpZcgEAg0aQbRcgaffbb5thkzZt90KjuD00YAwOHGpZSiOC93Lrg5LyXFr+EYIuCcgzGGOffPxZALhyIajTZJBNacwUsvvf7s448/OehUdQanlQCAI3uCkvzc2YIbDx9LBJRSGIYBt9uNiy+9GKZhNmviiFLo8+Yt+Oy999adksffnnYCOAQhUBQFXQvzpkOyJb6UlGOKgHEOm93WpGNvLayt7AkBmzx56il5/O1pKwDrWVYoRUle7lQw9lef74cikFLC6/U2SwDAoUOuEI3GsseOnfB2XV3glNrK/rQVQEMUhaKkIHey5Oxpr893hAikEHC73S1K6AghVEUh+p495cPHj79t4al0yFWHEAAAqKoiuxTmjiOCL/d6vRoA3dpa1uV2wWZv+mLShljxwMaNn905c+Z9158qzqDDCAAAVEWRxfk5NwtmvuQ5KAIhBJwuFxwOB6Ro+gqihlhzBi+88PLzy5Y9c5YVFHLOIUT77A06lACklLCpquxS2PnX4Px1j8erCSF0p9MJzemEkC1/YjmXdkqhz5kzf/O6dR9kqaoKRVFAacu2yD9RnFZzAY3BWlVkmib9vmzf64QoI8PhsD5x3K1a6c7SRE/Qwr8JIUQAoKpqrx09+sq/FBQUl1977a+WZ2VlsOasUzyRdKgeADicLLLZbKIkL+eXnLG/p/j9mtPp0oVo+YkmQMIemiaDptG0bdu+n/Pxx189+dBDjz6v6+2vCLXDCQCwRAA47HbeJT/npzZFWZeZlalJIX+wuXXT7pv4VwiBnJw09OzZWzidGYZpGvXl5fuv+ctfnriLEALRjhxChxQAcLDmAICmOVhx56yf+LzeDYqq2CmlzRJBIr2caNSCgmx4PD6Ew3EqJbdzzj2cm/oXX2xdsOL5Vy9XKAVvJ0FhhxUAkEgWHbR+bPa90y/t0qX4k8RWs00TQaIkjcNuV1FUlANVdSIWYwgEDqC+PgRKKTjjGhdMf2Ptu+++//GXXVSFgreDZFGHFgCQSAcLIVFSUmyuXPnssE6dsj8XQjZaBFY9otfrRGFhLjhXoOsmKCWglKKmpgp6LAqq2iD0mD2ekm7MqUv995aamE+hFKKNh4IOLwAgcfg1YwxduhQbL720fEhWVuaWhAiU/yoCxhjS01OQm5sNXRdgjIM2qEuUUqL6QAVMIw6i2OiBISOo7va5Zvw78FGFzlVKCNpyNEgK4CCqqoIxhq5duxgvvvjs4PT09K+FEMcUgVWzmAj2MpCRkY5IhEEcI5FECAETEjXlO1A76GLo+d1U6PVGpOZA30V/WPiMYZggaLugMCmABlgi6Nmzu75q1TNnp6X5tx8tAivYoxQoKOgEj8eH+noDhBx2AUdAKFQeRzilEOXOnqCmDkjY0957Ud+7bdsNSx55emoiJd02IkgK4CgsEfTu3Su2cuWzZ/l8vlIhhN06joYxDofDhqKiXKiqhmjUOKLLPxICCA5ucyHSfxTi+4MI7Qkj9fN1sJV/rzGF6u9+Hf/TY69/cYmitI0zSArgGCREwHHGGX2iL7zw1Jler2+3EFJljAufz4WCghwwRg8Fe8eFEBAWR32vn4J5skAddrDPN4KsXwPqciKgZGkh6tefe2/bP976ZEex2gYiSArgOFgTOQMG9K9fvnxpP03TAllZqSInJ0scK9g7EgkQCmJEoOcNhF5wDgiLgxhR+Lb9DXV1FQgYFEFPD4DH7dLUjSeXLN3y3bfbPQolJ3XiKCmAH8Fa8j1o0IBgv35d9ymKVMvK9oJzfmj9oFV0mrgoKKUgVAG4Ae7JRH2fESAsDqk64Pn6Taj1VZCqE6UhwIiFAQaq2WK0/pxBvjtKlX9VxUyF0pPnDJIC+C9Y434kEquurQ1BCC5CoVorYBNCcME5Y4wZejwe1SORkBGLRUEJEO5zNYTdDak6oJV/AW3vZkB1IEp9MDhFOFILeW5fxK7+mVrbb6hR7UrrP33zgafiAHAwU3nCf197yUm3V6wtZD/6aGPqTTeN2XdwpY+gVFU55/bE3+/w31CCgBphpp71K9U8+xpIU4cSDyP1X3+GogcQ1zIRyD0fpHM3SE8G7FkpSOmTA8IZiIRO0rO0K8x9t825sPujXAIUJ3b2MCmARmCVf61a9XKPmTNnf0OIlUKWIjU1/ZucnOwthYUFX/bo0ePzbV9vPeedD7cviHQba7hKMu2K2w7/h49BDe2Dnn8OogWDIXzZACQkVSHjBly5bnh750JwwM7i0dy1T7muvfjsYaOvG/VPzgWUZmyC2VhO7crGk0RieRfHtdf+6lvTNPtGozF39+7dSvPyOoc6dco2vF7voadICrHhZ9NfLdq4wzYxVhYw0h277Cw1H6EB14O7M0BEYsWwpCpsNTthr92BCDsPissBZ/fO8P1tlWar2KE/9xY2+EoGFF5+bsmeEymCZA/QBI63o7iUEkIIcCFhs6moDhr0kmlvf1RWGT3PbjeY1rerSgRLpA+lBAnsh7f0AzgqvkJw4G9gZPcBJwSd6R7kb3kLhs0tqnyDBNHc9U/MuCKvb1F6RAj545azmSSDwCaQ2FCagzF+cJ2fOLTCSFEU2G0qhBDISrGLFbOGXqw51VrTcEHfdUAQwYGqUsh/r4Pni5Vw7d6ISNeLoef2ByBgq68Ee/tp6Iwj6OpGDWKHweG/b9HL60P799MTtaQsKYAmkjjbUDm4zo/+IEBTKAXjEv26pEcfn3JOP4Koynd8YsQ/WCHw7SfQarbDGa9GLKcfot0uBjWjgAS8W9eAmkHsCQuElFQQbqpqfbVhGhWDZm34dqkpDxbAtvLvSQrgBKAqBCbjuHpIUfm9P1WHyKqNmlG9S+d6AD5eA6FqqO97NQACqWpw7VgPR/V2MC0dQeZEqGwrkOEHhgywV151o/5Z0bm3/HFL9a0nouAkKYAThE1VwLjA1Ak3fDTq6ismCMXuorXf6DxyAJE+I8C8OZCUwlZbCvd370MSirCaCdmpK8ySgQjnF4D16g5ObRqtrYz+vd72+JM7gkMUSsFbcShIBoEnkERwKMGFwC+v+90T//nkvVtYxkADl02zU7sAMeJI++diUDOC+vzzES0YDOL1A4RCmBLu4jR4S/yQcS7gchlabZW2IM/IGzz47L2t5QySAjjBWM6hurKS/uxXYz/5zjlykOL1M1e3DNWz/V0QI4Zo1+HgrnQQySCJAkkUOGq+BwlWw37ZlXDm+iBNLnLWLhMpdRWBPz44u6C4pCjWGuccJQVwEuBCQqEEm7cfcF/5+w/KzVjcpXqgevI81HSlJ7KAREJKAlttKVy7PoK9ZgcCg8bC9OUiZVAJsv+zHt6P3mGK16u6sws3Pjx/xtB0n0MIKUFbkClMxgAnAYUSMC4woHtG5LHJA/pLm2bn9cKoryVQiAThBmR1GWxf/g3+T5+Ec89nCPf6GcyMEoBQ6OvWw/npeyAut2pyYmyP550/49F/PGLyROq5Jc9wUgAnCVVJ2MNfDivZffeoLsOFw6+JqppofOsnIF+9D7J1HbxVW0C5gWjx0MQUshEF5TrcX76C6uoKSMlR6+pqNwTVvyqPTlz41LtjFIIWLSxNCuAkolCAcYF7ru//wag+gdvErtUuY8tq3TiwD16EYeNRME8W6nv9tMEU8htQozUwTAN7ghxRLQdgpqYE9uqbPlz31Ev/2nKeQkmzF5IkBXASIYRAoYnKoEdmjX60f/dOy7nNo4nATsMWrQAIRbjPSAhHgynkss8hbRqkzY3quIrIvm0gHidor872qhHX6w+zvI/X76/Pba4IkgI4yZCDJUkOTcOKv94/NifNtUU1au3hmr2svngIjE59QASDEjkAz7a3IFUHCDMRpmmANxPR1FzE+vZE/MJhNOZJsxOmszn/CX25vZ45LXE1haQA2gBKE7uU5XbK5M8/NmeoU+GhuCtPVDsGCsp0SMUG71erodRXg3ATkYzeMPpeAdL/UpDiMxEuCyO+LwCFSip0HVGbI2vW+m/eDQcC1Cp+bSxJG9iGMM6hKgrWrF5bdMvSXaXCnq0rmR4tK/IxXF+/Az1vAGL558DI6ApCaWIuQHVADVVCYWF4hl8A1W2DFMLIe3O5/cwUZcmcebOmAmh0fiDZA7QhqpJIF1/985G7ptww7FLpcGukbFs0vr8cdcPvRHDAjTCyeiYKUQiFEgvC8/Wb8G96BoJTBLfuAyM2+D99327f9bX+bem+O5YtW3FdU5JDyR6gjZEykSpWFQW/ffCfd77x8b5FIEJ3FGZqjhQ7JOeQkRBs5VuQUvYh1HAlgmf/BrHiCyCNOLzGPvTY8Q4ksYFSElUU1XXVVZf95IYbRr3XmM9P9gBtTMIZKBASWDrt/IfPKPGvFMSlGbuqDL5vN/DNRyCb34R353oosVpEugxDrHAwiBGFInTYPlqB2poDUFTVAODinDGbTY01+vOTPUD7wErplldH1Ut+t/TLyh2f9VX1SubMKFRTZB2c8UowVwbqzp8IqdghVQd8X74IZ/kmcJtTT0/N0HJzO++ePHnsoLPP7lfd2M9N9gDtBEoIuBDIy3Sx5fcMucBuVEY5pYIHSoVm1kFKksgRWMvMyz6HVrYJcHh0lSqa3+99Y86c6T3PPrtfdVN2Kk0KoB2RWE0kcO6554QWz7+nH5XCbtMrjXDtXsS6XQQjqxeI4FDqq+Hd9pagdk2nhGiDB589d9myv4wsKirQm3qARVIA7QxVoWCM49e/uPz7O8de9ROF61rU1kk/4DsPVMYhCUHK1tWMGhFAsWujR4/8xeLFD81JSfFJIUSTTy9JxgDtkIbOYPyEKXe9XtptgbSl6faiLC098LHh/OoNO9G8bPqdk88aPfrnW61lYs1ZG5AUQDtFSkBCImYS/OTOt17ZuleM0iLb63OqXvWkpWd+N2/e7MHnnTeoxqpTbHb1UMONjZNX+7r4wWXnuytCau8bV23K73G+vGrEiOd27ym3SSnR8Lia5l5t/iOT149fpplo5Pf/719Zv/3NmD+EQmHSWo0vpUwOAR2dpAvo4Px//0/lgXKlswwAAAAASUVORK5CYII=";
+      }
+
+      return `data:image/svg+xml;utf8,${encodeURIComponent(cursorSvgMap()[weapon])}`;
+    }
+
+    function getWeaponIconHtml(weapon) {
+      return `<img class="score-icon" src="${getCursorDataUrl(weapon)}" alt="${weaponStats[weapon].name}">`;
+    }
+
+    function weaponCursorStyle(weapon) {
+      const hotspots = {
+        kunai: "10 10",
+        shuriken: "48 48",
+        katana: "12 12"
+      };
+
+      return `url("${getCursorDataUrl(weapon)}") ${hotspots[weapon]}, crosshair`;
+    }
+
+    function updateWeaponCursor() {
+      canvas.style.cursor = weaponCursorStyle(selectedKnife);
+    }
+
+    function getAllFoodItems() {
+      const healthyFoods = foodGroups.flatMap(group => group.foods.map(name => ({
+        name,
+        groupKey: group.key,
+        groupTitle: group.title
+      })));
+
+      const junkFoodItems = junkFoods.map(name => ({
+        name,
+        groupKey: "junk",
+        groupTitle: "垃圾食物"
+      }));
+
+      return [...healthyFoods, ...junkFoodItems];
+    }
+
+    function pickFoodForLevel() {
+      const targetGroup = foodGroups[currentLevel];
+      const allItems = getAllFoodItems();
+      const shouldBeCorrect = Math.random() < 0.72;
+      const pool = shouldBeCorrect
+        ? allItems.filter(item => item.groupKey === targetGroup.key)
+        : allItems.filter(item => item.groupKey !== targetGroup.key);
+
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    function spawnFood() {
+      if (!gameRunning || isPaused) return;
+
+      const item = pickFoodForLevel();
+      const radius = random(38, 52);
+      let startX = random(radius + 20, window.innerWidth - radius - 20);
+
+      for (let attempt = 0; attempt < 12; attempt++) {
+        const candidateX = random(radius + 20, window.innerWidth - radius - 20);
+        const tooClose = foods.some(food =>
+          Math.abs(food.x - candidateX) < radius * 2.7 &&
+          food.y > window.innerHeight - 260
+        );
+
+        if (!tooClose) {
+          startX = candidateX;
+          break;
+        }
+      }
+
+      foods.push({
+        ...item,
+        x: startX,
+        y: window.innerHeight + radius,
+        vx: random(-1.1, 1.1),
+        vy: random(-13.6, -15.8),
+        radius,
+        rotation: random(-0.4, 0.4),
+        spin: random(-0.035, 0.035),
+        sliced: false
+      });
+    }
+
+    function showWeaponScreen() {
+      storyScreen.style.display = "none";
+      weaponScreen.style.display = "flex";
+      resultScreen.style.display = "none";
+      levelScreen.style.display = "none";
+      levelResultScreen.style.display = "none";
+      pauseScreen.style.display = "none";
+    }
+
+    function startGame() {
+      weaponScreen.style.display = "none";
+      resultScreen.style.display = "none";
+      levelResultScreen.style.display = "none";
+      levelScreen.style.display = "none";
+      pauseScreen.style.display = "none";
+      currentLevel = 0;
+      score = 0;
+      wrong = 0;
+      timeLeft = 30;
+      wrongCuts = [];
+      levelResults = [];
+      foods = [];
+      particles = [];
+      slashTrail = [];
+      isPaused = false;
+      updateStats();
+      showLevelIntro();
+    }
+
+    function showLevelIntro() {
+      const level = foodGroups[currentLevel];
+      gameRunning = false;
+      foods = [];
+      particles = [];
+      slashTrail = [];
+      drawBackground();
+
+      levelCard.innerHTML = `
+        <h1>第 ${currentLevel + 1} 關</h1>
+        <h2>${level.question}</h2>
+        <div class="level-map" style="--character-left: ${10 + currentLevel * 16}%">
+          <div class="map-character">🥷</div>
+          ${foodGroups.map((group, index) => `
+            <div class="map-node ${index < currentLevel ? "done" : index === currentLevel ? "active" : ""}">${index + 1}</div>
+            ${index < foodGroups.length - 1 ? `<div class="map-path"></div>` : ``}
+          `).join("")}
+        </div>
+        <p>角色走到下一關後，本關將自動開始。</p>
+      `;
+
+      levelScreen.style.display = "flex";
+      clearTimeout(showLevelIntro.timer);
+
+      showLevelIntro.timer = setTimeout(() => {
+        if (levelScreen.style.display === "flex") startLevel();
+      }, 3000);
+    }
+
+    function startLevel() {
+      levelScreen.style.display = "none";
+      levelResultScreen.style.display = "none";
+      pauseScreen.style.display = "none";
+      score = 0;
+      wrong = 0;
+      timeLeft = 30;
+      foods = [];
+      particles = [];
+      slashTrail = [];
+      gameRunning = true;
+      isPaused = false;
+
+      const level = foodGroups[currentLevel];
+      levelInfo.textContent = `第 ${currentLevel + 1} 關`;
+      questionText.textContent = level.question;
+      updateStats();
+      showToast(`第 ${currentLevel + 1} 關開始`, "");
+
+      clearInterval(levelTimer);
+      clearInterval(spawnTimer);
+
+      levelTimer = setInterval(() => {
+        if (!gameRunning || isPaused) return;
+
+        timeLeft--;
+        updateStats();
+
+        if (timeLeft <= 0) {
+          finishLevel(false, "時間到");
+        }
+      }, 1000);
+
+      spawnTimer = setInterval(spawnFood, 1300);
+      for (let i = 0; i < 2; i++) setTimeout(spawnFood, i * 520);
+
+      cancelAnimationFrame(animationId);
+      gameLoop();
+    }
+
+    function pauseGame() {
+      if (!gameRunning || isPaused) return;
+
+      isPaused = true;
+      pauseScreen.style.display = "flex";
+      pauseBtn.textContent = "暫停";
+    }
+
+    function resumeGame() {
+      if (!gameRunning || !isPaused) return;
+
+      isPaused = false;
+      pauseScreen.style.display = "none";
+    }
+
+    function updateStats() {
+      const progress = Math.max(0, (timeLeft / 30) * 100);
+      clockWrap.style.setProperty("--progress", `${progress}%`);
+      const isTimeWarning = gameRunning && !isPaused && timeLeft <= 5 && timeLeft > 0;
+      clockWrap.classList.toggle("warning", isTimeWarning);
+      gameWrapper.classList.toggle("time-warning", isTimeWarning);
+
+      correctIcons.innerHTML = score > 0
+        ? Array.from({ length: score }, () => getWeaponIconHtml(selectedKnife)).join("")
+        : `<span style="color:#90a4ae; font-size:16px; font-weight:800;">尚未切中</span>`;
+
+      wrongIcons.innerHTML = wrong > 0
+        ? Array.from({ length: wrong }, () => `<span class="score-skull">💀</span>`).join("")
+        : `<span style="color:#90a4ae; font-size:16px; font-weight:800;">尚未切錯</span>`;
+    }
+
+    function finishLevel(passed, reason) {
+      if (!gameRunning) return;
+
+      gameRunning = false;
+      isPaused = false;
+      clearInterval(levelTimer);
+      clearInterval(spawnTimer);
+      clockWrap.classList.remove("warning");
+      gameWrapper.classList.remove("time-warning");
+
+      levelResults.push({
+        title: foodGroups[currentLevel].title,
+        passed,
+        score,
+        wrong,
+        reason
+      });
+
+      showLevelResult(passed, reason);
+    }
+
+    function showLevelResult(passed, reason) {
+      const level = foodGroups[currentLevel];
+      levelResultCard.className = passed ? "card result-pass" : "card result-fail";
+
+      levelResultCard.innerHTML = `
+        <h1>${passed ? "本關通過" : "本關失敗"}</h1>
+        <h2>${level.title}</h2>
+        <p>${passed ? "你已成功辨認此類別的食材。" : `本關未通過，原因：${reason}。`}</p>
+        <p>${currentLevel + 1 < foodGroups.length ? "即將自動前往下一關。" : "即將自動顯示統整結果。"}</p>
+      `;
+
+      levelResultScreen.style.display = "flex";
+      clearTimeout(showLevelResult.timer);
+      showLevelResult.timer = setTimeout(goNextLevel, 3000);
+    }
+
+    function goNextLevel() {
+      levelResultScreen.style.display = "none";
+      currentLevel++;
+
+      if (currentLevel < foodGroups.length) {
+        showLevelIntro();
+      } else {
+        endGame();
+      }
+    }
+
+    function endGame() {
+      clearInterval(levelTimer);
+      clearInterval(spawnTimer);
+      cancelAnimationFrame(animationId);
+      gameRunning = false;
+      isPaused = false;
+      foods = [];
+      particles = [];
+      slashTrail = [];
+      drawBackground();
+
+      const passedCount = levelResults.filter(item => item.passed).length;
+      const wrongSummary = wrongCuts.length
+        ? `<ul>${wrongCuts.map(item => `<li>「${item.name}」是${item.actualGroup}</li>`).join("")}</ul>`
+        : "太棒了！你沒有切錯任何食材。";
+
+      const resultByTitle = Object.fromEntries(levelResults.map(item => [item.title, item.passed]));
+      const foodIconByGroup = {
+        grains: "🍚",
+        protein: "🐟",
+        dairy: "🥛",
+        fruit: "🍊",
+        vegetable: "🥬",
+        nuts: "🥜"
+      };
+
+      const sideLayout = {
+        left: ["dairy", "fruit", "vegetable"],
+        right: ["nuts", "protein", "grains"]
+      };
+
+      const sectionClassMap = {
+        grains: "seg-grains",
+        protein: "seg-protein",
+        dairy: "seg-dairy",
+        fruit: "seg-fruit",
+        vegetable: "seg-vegetable",
+        nuts: "seg-nuts"
+      };
+
+      function buildNote(groupKey) {
+        const group = foodGroups.find(item => item.key === groupKey);
+        return `
+          <div class="final-note">
+            <strong>${group.title}</strong>
+            ${group.explanation}
+          </div>
+        `;
+      }
+
+      const plateSections = foodGroups.map(group => {
+        const passed = resultByTitle[group.title];
+        return `
+          <div class="final-segment ${sectionClassMap[group.key]}">
+            ${passed
+              ? `<div class="final-food">${foodIconByGroup[group.key]}</div>`
+              : `<div class="final-cross">✕</div>`}
+          </div>
+        `;
+      }).join("");
+
+      resultCard.innerHTML = `
+        <h1>遊戲結束</h1>
+        <p>你一共通過 <strong>${passedCount} / ${foodGroups.length}</strong> 個關卡。</p>
+
+        <div class="final-summary-layout">
+          <div class="final-plate">
+            <div class="final-plate-wrap">
+              <div class="final-plate-board">
+                ${plateSections}
+              </div>
+              <div class="plate-chopsticks" aria-hidden="true">
+                <div class="plate-stick"></div>
+                <div class="plate-stick"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="final-notes-grid">
+            ${foodGroups.map(group => buildNote(group.key)).join("")}
+          </div>
+        </div>
+
+        <h2>你切錯的食材</h2>
+        <div class="wrong-list compact">${wrongSummary}</div>
+
+        <div class="button-row">
+          <button class="button" onclick="resetToWeaponSelect()">重新開始</button>
+        </div>
+      `;
+
+      resultScreen.style.display = "flex";
+    }
+
+    function resetToWeaponSelect() {
+      resultScreen.style.display = "none";
+      levelScreen.style.display = "none";
+      levelResultScreen.style.display = "none";
+      pauseScreen.style.display = "none";
+      storyScreen.style.display = "none";
+      weaponScreen.style.display = "flex";
+
+      currentLevel = 0;
+      score = 0;
+      wrong = 0;
+      timeLeft = 30;
+      foods = [];
+      particles = [];
+      slashTrail = [];
+      wrongCuts = [];
+      levelResults = [];
+      gameRunning = false;
+      isPaused = false;
+
+      clearInterval(levelTimer);
+      clearInterval(spawnTimer);
+      cancelAnimationFrame(animationId);
+
+      toast.classList.remove("show", "correct", "wrong");
+      clockWrap.classList.remove("warning");
+      gameWrapper.classList.remove("time-warning");
+      updateStats();
+      levelInfo.textContent = `第 1 關`;
+      questionText.textContent = foodGroups[0].question;
+      drawBackground();
+      updateWeaponCursor();
+    }
+
+    function showToast(message, type = "") {
+      toast.textContent = message;
+      toast.classList.remove("correct", "wrong");
+
+      if (type) toast.classList.add(type);
+
+      toast.classList.add("show");
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => toast.classList.remove("show", "correct", "wrong"), 1000);
+    }
+
+    function createParticles(food, correct) {
+      for (let i = 0; i < 14; i++) {
+        particles.push({
+          x: food.x,
+          y: food.y,
+          vx: random(-5, 5),
+          vy: random(-7, 3),
+          life: 1,
+          size: random(5, 11),
+          correct
+        });
+      }
+    }
+
+    function shakeScreen() {
+      gameWrapper.classList.remove("screen-shake");
+      void gameWrapper.offsetWidth;
+      gameWrapper.classList.add("screen-shake");
+    }
+
+    function sliceFood(food) {
+      if (!gameRunning || isPaused || food.sliced) return;
+
+      food.sliced = true;
+      const targetGroup = foodGroups[currentLevel];
+      const isCorrect = food.groupKey === targetGroup.key;
+
+      if (isCorrect) {
+        score++;
+        createParticles(food, true);
+        showToast(`⭕ 正確：${food.name}`, "correct");
+
+        if (score >= 10) {
+          updateStats();
+          finishLevel(true, "達成目標");
+          return;
+        }
+      } else {
+        wrong++;
+        createParticles(food, false);
+
+        wrongCuts.push({
+          name: food.name,
+          actualGroup: food.groupTitle,
+          targetGroup: targetGroup.title
+        });
+
+        showToast(`❌ 錯誤：${food.name} 是${food.groupTitle}`, "wrong");
+        shakeScreen();
+
+        if (wrong >= 3) {
+          updateStats();
+          finishLevel(false, "切錯 3 次");
+          return;
+        }
+      }
+
+      updateStats();
+    }
+
+    function distancePointToSegment(px, py, x1, y1, x2, y2) {
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const lengthSq = dx * dx + dy * dy;
+
+      if (lengthSq === 0) return Math.hypot(px - x1, py - y1);
+
+      let t = ((px - x1) * dx + (py - y1) * dy) / lengthSq;
+      t = Math.max(0, Math.min(1, t));
+
+      return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+    }
+
+    function checkSlice(from, to) {
+      foods.forEach(food => {
+        if (food.sliced) return;
+
+        const distance = distancePointToSegment(food.x, food.y, from.x, from.y, to.x, to.y);
+        const weapon = weaponStats[selectedKnife];
+
+        if (distance < food.radius * 0.78 * weapon.hitMultiplier) {
+          sliceFood(food);
+        }
+      });
+    }
+
+
+    function checkSlashTrailCuts() {
+      if (!gameRunning || isPaused || slashTrail.length < 2) return;
+
+      for (let i = 1; i < slashTrail.length; i++) {
+        const from = slashTrail[i - 1];
+        const to = slashTrail[i];
+
+        if (to.life > 0.12) {
+          checkSlice(from, to);
+        }
+      }
+    }
+
+    function pointerPosition(event) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = event.touches ? event.touches[0].clientX : event.clientX;
+      const clientY = event.touches ? event.touches[0].clientY : event.clientY;
+
+      return {
+        x: clientX - rect.left,
+        y: clientY - rect.top
+      };
+    }
+
+    function onPointerDown(event) {
+      if (!gameRunning || isPaused) return;
+      isPointerDown = true;
+      lastPointer = pointerPosition(event);
+      slashTrail.push({ ...lastPointer, life: 1 });
+    }
+
+    function onPointerMove(event) {
+      if (!gameRunning || isPaused || !isPointerDown) return;
+
+      event.preventDefault();
+      const current = pointerPosition(event);
+
+      if (lastPointer) checkSlice(lastPointer, current);
+
+      slashTrail.push({ ...current, life: 1 });
+      if (slashTrail.length > 18) slashTrail.shift();
+
+      lastPointer = current;
+    }
+
+    function onPointerUp() {
+      isPointerDown = false;
+      lastPointer = null;
+    }
+
+    canvas.addEventListener("mousedown", onPointerDown);
+    canvas.addEventListener("mousemove", onPointerMove);
+    window.addEventListener("mouseup", onPointerUp);
+    canvas.addEventListener("touchstart", onPointerDown, { passive: false });
+    canvas.addEventListener("touchmove", onPointerMove, { passive: false });
+    window.addEventListener("touchend", onPointerUp);
+
+    function drawBackground() {
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+      const gradient = ctx.createLinearGradient(0, 0, window.innerWidth, window.innerHeight);
+      gradient.addColorStop(0, "#fffde7");
+      gradient.addColorStop(1, "#dcedc8");
+
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, window.innerWidth, window.innerHeight);
+
+      ctx.globalAlpha = 0.18;
+      for (let i = 0; i < 18; i++) {
+        ctx.beginPath();
+        ctx.arc((i * 173) % window.innerWidth, 110 + ((i * 89) % (window.innerHeight - 110)), 30 + (i % 5) * 12, 0, Math.PI * 2);
+        ctx.fillStyle = i % 2 ? "#8bc34a" : "#ffb74d";
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    function drawFood(food) {
+      ctx.save();
+      ctx.translate(food.x, food.y);
+      ctx.rotate(food.rotation);
+
+      const bodyGradient = ctx.createRadialGradient(-12, -14, 6, 0, 0, food.radius);
+      bodyGradient.addColorStop(0, "#ffffff");
+      bodyGradient.addColorStop(1, "#fff3e0");
+
+      ctx.fillStyle = bodyGradient;
+      ctx.strokeStyle = "#8d6e63";
+      ctx.lineWidth = 4;
+
+      ctx.beginPath();
+      ctx.arc(0, 0, food.radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.font = `${food.radius * 0.78}px serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(emojiMap[food.name] || "🍽️", 0, -8);
+
+      ctx.font = "bold 15px 'Microsoft JhengHei'";
+      ctx.fillStyle = "#263238";
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.9)";
+      ctx.strokeText(food.name, 0, food.radius * 0.52);
+      ctx.fillText(food.name, 0, food.radius * 0.52);
+
+      ctx.restore();
+    }
+
+    function drawParticles() {
+      particles.forEach(p => {
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.fillStyle = p.correct ? "#66bb6a" : "#ef5350";
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      ctx.globalAlpha = 1;
+    }
+
+    function drawSlashTrail() {
+      if (slashTrail.length < 2) return;
+
+      const weapon = weaponStats[selectedKnife];
+
+      ctx.save();
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+
+      for (let i = 1; i < slashTrail.length; i++) {
+        const from = slashTrail[i - 1];
+        const to = slashTrail[i];
+
+        ctx.globalAlpha = Math.max(0, to.life);
+
+        ctx.strokeStyle = weapon.outerColor;
+        ctx.shadowColor = weapon.shadowColor;
+        ctx.shadowBlur = 18;
+        ctx.lineWidth = weapon.outerWidth * to.life;
+        ctx.beginPath();
+        ctx.moveTo(from.x, from.y);
+        ctx.lineTo(to.x, to.y);
+        ctx.stroke();
+
+        ctx.strokeStyle = weapon.innerColor;
+        ctx.shadowBlur = 0;
+        ctx.lineWidth = weapon.innerWidth * to.life;
+        ctx.beginPath();
+        ctx.moveTo(from.x, from.y);
+        ctx.lineTo(to.x, to.y);
+        ctx.stroke();
+      }
+
+      ctx.globalAlpha = 1;
+      ctx.restore();
+    }
+
+    function updateObjects() {
+      if (isPaused) return;
+
+      const gravity = 0.28;
+
+      foods.forEach(food => {
+        food.x += food.vx;
+        food.y += food.vy;
+        food.vy += gravity;
+        food.rotation += food.spin;
+      });
+
+      foods = foods.filter(food => !food.sliced && food.y < window.innerHeight + food.radius + 90);
+
+      particles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.22;
+        p.life -= 0.035;
+      });
+
+      particles = particles.filter(p => p.life > 0);
+
+      slashTrail.forEach(point => point.life -= weaponStats[selectedKnife].trailFade);
+      slashTrail = slashTrail.filter(point => point.life > 0);
+    }
+
+    function gameLoop() {
+      drawBackground();
+      updateObjects();
+      checkSlashTrailCuts();
+      foods.forEach(drawFood);
+      drawParticles();
+      drawSlashTrail();
+      animationId = requestAnimationFrame(gameLoop);
+    }
+
+    document.querySelectorAll(".knife-card").forEach(button => {
+      button.addEventListener("click", () => {
+        selectedKnife = button.dataset.knife;
+        updateWeaponCursor();
+        updateStats();
+        document.querySelectorAll(".knife-card").forEach(item => item.classList.remove("selected"));
+        button.classList.add("selected");
+      });
+    });
+
+    toWeaponPageBtn.addEventListener("click", showWeaponScreen);
+    startBtn.addEventListener("click", startGame);
+    restartBtn.addEventListener("click", resetToWeaponSelect);
+    pauseBtn.addEventListener("click", pauseGame);
+    resumeBtn.addEventListener("click", resumeGame);
+
+    updateWeaponCursor();
+    updateStats();
+    drawBackground();
+  </script>
+</body>
+</html>
